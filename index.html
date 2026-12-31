@@ -26,7 +26,7 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 -apple-syste
 .glass{
   --size:48px;
   --edge:1;
-  --blur:4px;
+  --blur:0px;
   --rim-w:max(1px,calc(var(--size)*var(--rim-k)));
   --ring-w:max(.75px,calc(var(--size)*var(--ring-k)));
   --lit:0;
@@ -128,6 +128,25 @@ h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.02em;margin:0 0 6px}
 .sw{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .sw[aria-pressed=true]{border-color:#0a84ff;outline:2px solid color-mix(in srgb,#0a84ff 25%,transparent)}
 .sw.none{background:repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)}
+.sw.clear{background:repeating-conic-gradient(#cfcfd4 0 25%,#fff 0 50%) 0 0/10px 10px}
+/* botón transparente: sin relleno, solo vidrio (refracción, borde y brillo) */
+.glass-btn.clear,.glass-pill.clear{--fill:transparent;--glass-bg:transparent}
+/* fondo de prueba para ver el Liquid Glass: círculo de color arriba a la derecha y texto detrás de las flechas */
+.panel.glass{overflow:hidden}
+.panel>.b4{position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;background:#cb30e0;z-index:0;pointer-events:none}
+.glass-theme-dark>.b4{opacity:.8}
+.panel>.demo-text{position:absolute;left:50%;top:calc(76px + var(--size)*1.025 - 19px);transform:translateX(-50%);margin:0;white-space:nowrap;pointer-events:none;z-index:0;opacity:.55;
+  font:800 38px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.goo-on>.demo-text{visibility:hidden}
+/* los botones pasan POR ENCIMA de los círculos y del navbar */
+.panel>.row:not(.nav-row){z-index:4}
+.goo-on .goo-svg{z-index:3}
+/* con el gooey activo el navbar deja de ser una capa propia: el canvas de vidrio queda ENCIMA de la barra
+   (así las flechas lo refractan) y el botón de búsqueda es vidrio WebGL, solo con el ícono por encima */
+.panel.goo-on>.nav-row{z-index:auto}
+.goo-on .tabbar{z-index:0}
+.goo-on .nb-circle{z-index:3;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.goo-on .nb-circle::before,.goo-on .nb-circle::after{display:none}
 .t-row input[type=color]{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:640px){.panels{grid-template-columns:1fr}}
@@ -174,20 +193,31 @@ html[data-liquid-glass="on"] .nb-glass{
   backdrop-filter:blur(var(--blur,4px)) var(--glass-filter, ) saturate(1.25);
   box-shadow:inset 0 0 1.5px .5px var(--spec-in),0 0 0 var(--ring-w) rgba(0,0,0,calc(var(--ring-a)*var(--edge,1))),0 10px 26px -12px rgba(0,0,0,var(--nb-sh))}
 .nb-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none}
-.glass-theme-light .tabbar::before{background:radial-gradient(ellipse 70% 40% at 50% 12%,rgba(0,0,0,var(--sheen-a)),rgba(0,0,0,0))}
-.glass-theme-dark .tabbar::before{background:linear-gradient(180deg,rgba(255,255,255,var(--sheen-a)) 0,rgba(255,255,255,calc(var(--sheen-a)*.4)) 22%,rgba(255,255,255,0) 48%)}
+.glass-theme-light .tb-glass::before{background:radial-gradient(ellipse 70% 40% at 50% 12%,rgba(0,0,0,var(--sheen-a)),rgba(0,0,0,0))}
+.glass-theme-dark .tb-glass::before{background:linear-gradient(180deg,rgba(255,255,255,var(--sheen-a)) 0,rgba(255,255,255,calc(var(--sheen-a)*.4)) 22%,rgba(255,255,255,0) 48%)}
 .nb-circle::before{background:var(--sheen)}
 .nb-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;border:var(--rim-w) solid transparent;pointer-events:none;
   -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;mask-composite:exclude}
-.tabbar::after{background:linear-gradient(90deg,rgba(var(--rimc),var(--rim-side)) 0,rgba(var(--rimc),var(--rim-top)) 9%,rgba(var(--rimc),var(--rim-top)) 91%,rgba(var(--rimc),var(--rim-side)) 100%) border-box}
+.tb-glass::after{background:linear-gradient(90deg,rgba(var(--rimc),var(--rim-side)) 0,rgba(var(--rimc),var(--rim-top)) 9%,rgba(var(--rimc),var(--rim-top)) 91%,rgba(var(--rimc),var(--rim-side)) 100%) border-box}
 .nb-circle::after{background:var(--rim) border-box}
-.tabbar{flex:1;height:calc(var(--size)*1.3);padding:calc(var(--size)*.08);border-radius:999px;display:flex}
-.tabbar .ind{position:absolute;top:calc(var(--size)*.08);bottom:calc(var(--size)*.08);left:0;width:var(--w,0);border-radius:999px;z-index:0;pointer-events:none;
-  background:var(--nb-ind);box-shadow:inset 0 0 0 .5px var(--nb-ind-line);transform:translateX(var(--x,0)) scale(var(--s,1))}
-.tabbar.ready .ind{transition:transform .55s cubic-bezier(.34,1.45,.5,1),width .55s cubic-bezier(.34,1.45,.5,1)}
+.tabbar{position:relative;flex:1;height:calc(var(--size)*1.3);padding:calc(var(--size)*.08);border-radius:999px;display:flex}
+.tabbar .tb-glass{position:absolute;inset:0;border-radius:999px;z-index:0}
+.tabbar{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.tabbar .ind{position:absolute;top:calc(var(--size)*.08);bottom:calc(var(--size)*.08);left:0;width:var(--w,0);border-radius:999px;z-index:3;pointer-events:none;
+  background:var(--nb-ind);box-shadow:inset 0 0 0 .5px var(--nb-ind-line);translate:var(--x,0) 0;scale:var(--s,1)}
+/* pastilla con Liquid Glass: refracción + blur propio (0 px por defecto) */
+html[data-liquid-glass="on"] .tabbar .ind{
+  -webkit-backdrop-filter:blur(var(--ind-blur,0px)) var(--glass-filter, ) saturate(1.25);
+  backdrop-filter:blur(var(--ind-blur,0px)) var(--glass-filter, ) saturate(1.25);
+  box-shadow:inset 0 0 1.5px .5px var(--spec-in),inset 0 0 0 .5px var(--nb-ind-line)}
+.tabbar.ready .ind{transition:translate .55s cubic-bezier(.34,1.45,.5,1),scale .4s cubic-bezier(.34,1.45,.5,1),width .55s cubic-bezier(.34,1.45,.5,1)}
+.tabbar.dragging .ind{transition:scale .4s cubic-bezier(.34,1.45,.5,1),width .3s}
+.tabbar.holding .ind{--s:1.12}
+.tab[aria-selected="true"]{cursor:grab}
+.tabbar.dragging .tab{cursor:grabbing}
 .tabbar:has(.tab:active) .ind{--s:1.1}
-.tab{all:unset;box-sizing:border-box;position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--size)*.05);cursor:pointer;border-radius:999px;
+.tab{all:unset;box-sizing:border-box;position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--size)*.05);cursor:pointer;border-radius:999px;
   color:color-mix(in srgb,var(--glyph) 58%,transparent);font:600 max(8px,calc(var(--size)*.21))/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:color .25s}
 .tab[aria-selected="true"]{color:#0a84ff}
 .tab svg{width:calc(var(--size)*.54);height:calc(var(--size)*.54);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.34,1.45,.5,1)}
@@ -216,8 +246,10 @@ html[data-liquid-glass="on"] .nb-glass{
       <input id="refl" type="range" min="0" max="1.5" step=".05" value="1"></label>
     <label>Intensidad del borde <output id="o-edge">1.00</output>
       <input id="edge" type="range" min="0" max="1.6" step=".05" value="1"></label>
-    <label>Blur (Liquid Glass) <output id="o-blur">4.0 px</output>
-      <input id="blur" type="range" min="0" max="16" step=".5" value="4"></label>
+    <label>Blur (Liquid Glass) <output id="o-blur">0.0 px</output>
+      <input id="blur" type="range" min="0" max="16" step=".5" value="0"></label>
+    <label>Blur de la pastilla del navbar <output id="o-iblur">0.0 px</output>
+      <input id="iblur" type="range" min="0" max="16" step=".5" value="0"></label>
     <label class="check"><input id="liquid" type="checkbox" checked> Liquid Glass (refracción)</label>
     <label class="check"><input id="goo" type="checkbox" checked> Efecto gooey (fusión líquida, WebGL)</label>
   </div>
@@ -227,6 +259,8 @@ html[data-liquid-glass="on"] .nb-glass{
   <div class="panels" id="panels">
     <section class="panel light glass glass-theme-light">
       <h2>Modo claro</h2>
+      <span class="b b4" aria-hidden="true"></span>
+      <p class="demo-text" aria-hidden="true">Liquid Glass</p>
       <div class="row">
         <button class="glass-btn" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
         <div class="glass-pill" role="group" aria-label="Subir o bajar">
@@ -238,7 +272,8 @@ html[data-liquid-glass="on"] .nb-glass{
       <div class="row nav-row">
         <span class="b b1" aria-hidden="true"></span><span class="b b2" aria-hidden="true"></span><span class="b b3" aria-hidden="true"></span>
         <div class="nb-wrap">
-          <nav class="nb-glass tabbar" role="tablist" aria-label="Navegación principal">
+          <nav class="tabbar" role="tablist" aria-label="Navegación principal">
+            <span class="nb-glass tb-glass" aria-hidden="true"></span>
             <span class="ind" aria-hidden="true"></span>
             <button class="tab" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2"/><path d="M6 10v9.5h4V14h4v5.5h4V10"/></svg>Inicio</button>
             <button class="tab" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m14.8 9.2-1.6 4-4 1.6 1.6-4z"/></svg>Explorar</button>
@@ -252,6 +287,8 @@ html[data-liquid-glass="on"] .nb-glass{
 
     <section class="panel dark glass glass-theme-dark">
       <h2>Modo oscuro</h2>
+      <span class="b b4" aria-hidden="true"></span>
+      <p class="demo-text" aria-hidden="true">Liquid Glass</p>
       <div class="row">
         <button class="glass-btn" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
         <div class="glass-pill" role="group" aria-label="Subir o bajar">
@@ -263,7 +300,8 @@ html[data-liquid-glass="on"] .nb-glass{
       <div class="row nav-row">
         <span class="b b1" aria-hidden="true"></span><span class="b b2" aria-hidden="true"></span><span class="b b3" aria-hidden="true"></span>
         <div class="nb-wrap">
-          <nav class="nb-glass tabbar" role="tablist" aria-label="Navegación principal">
+          <nav class="tabbar" role="tablist" aria-label="Navegación principal">
+            <span class="nb-glass tb-glass" aria-hidden="true"></span>
             <span class="ind" aria-hidden="true"></span>
             <button class="tab" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2"/><path d="M6 10v9.5h4V14h4v5.5h4V10"/></svg>Inicio</button>
             <button class="tab" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m14.8 9.2-1.6 4-4 1.6 1.6-4z"/></svg>Explorar</button>
@@ -390,6 +428,38 @@ html[data-liquid-glass="on"] .nb-glass{
 
   /* ---------- Rasterizado del fondo y texto del panel para refracción WebGL ---------- */
   var bgByPanel=new Map();
+  var navIcons={};
+  function navIcon(svg,color,w,h){
+    var sw=parseFloat(getComputedStyle(svg).strokeWidth)||1.8,key=svg.innerHTML+'|'+color+'|'+Math.round(w)+'|'+sw;
+    if(!navIcons[key]){
+      var c=svg.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',w);c.setAttribute('height',h);
+      c.setAttribute('fill','none');c.setAttribute('stroke',color);c.setAttribute('stroke-width',sw);c.setAttribute('stroke-linecap','round');c.setAttribute('stroke-linejoin','round');
+      var img=new Image(),o={img:img,ok:false};navIcons[key]=o;
+      img.onload=function(){o.ok=true;redrawAllBackdrops()};
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c));
+    }
+    return navIcons[key];
+  }
+  /* navbar: vidrio, pastilla activa, íconos y textos. Solo va a la textura del vidrio WebGL (no al fondo visible, para que el DOM no lo refracte dos veces) */
+  function drawNav(ctx,panel,pr){
+    [].slice.call(panel.querySelectorAll('.tabbar')).forEach(function(bar){
+      function rr(r,rad){ctx.beginPath();var x=r.left-pr.left,y=r.top-pr.top;if(ctx.roundRect)ctx.roundRect(x,y,r.width,r.height,rad);else ctx.rect(x,y,r.width,r.height)}
+      var tg=bar.querySelector('.tb-glass'),ind=bar.querySelector('.ind');
+      if(tg){var br=tg.getBoundingClientRect();rr(br,br.height/2);ctx.fillStyle=getComputedStyle(tg).backgroundColor;ctx.fill();
+        rr(br,br.height/2);ctx.lineWidth=1;ctx.strokeStyle=panel.classList.contains('glass-theme-dark')?'rgba(255,255,255,.16)':'rgba(0,0,0,.07)';ctx.stroke()}
+      if(ind&&ind.offsetWidth>0){var ir=ind.getBoundingClientRect();rr(ir,ir.height/2);ctx.fillStyle=getComputedStyle(ind).backgroundColor;ctx.fill()}
+      [].slice.call(bar.querySelectorAll('.tab')).forEach(function(t){
+        var cs=getComputedStyle(t),sv=t.querySelector('svg');
+        if(sv){var sr=sv.getBoundingClientRect(),im=navIcon(sv,cs.color,sr.width,sr.height);
+          if(im.ok)ctx.drawImage(im.img,sr.left-pr.left,sr.top-pr.top,sr.width,sr.height)}
+        var tn=[].slice.call(t.childNodes).filter(function(n){return n.nodeType===3&&n.textContent.trim()})[0];
+        if(tn){var rg=document.createRange();rg.selectNodeContents(tn);var tr=rg.getBoundingClientRect();
+          ctx.save();ctx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;ctx.fillStyle=cs.color;ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillText(tn.textContent.trim(),tr.left-pr.left+tr.width/2,tr.top-pr.top+tr.height*.54);ctx.restore()}
+      });
+    });
+
+  }
   function drawPanelBackdrop(panel,bgCanvas){
     var pr=panel.getBoundingClientRect(),W=Math.max(1,pr.width),H=Math.max(1,pr.height);
     var dpr=Math.min(3,window.devicePixelRatio||1);
@@ -400,6 +470,21 @@ html[data-liquid-glass="on"] .nb-glass{
     ctx.scale(dpr,dpr);
     ctx.fillStyle=pcs.backgroundColor||(panel.classList.contains('glass-theme-dark')?'#232325':'#f8f9fa');
     ctx.fillRect(0,0,W,H);
+
+    /* círculos de color (los del navbar y el de la esquina) para que el vidrio también los refracte */
+    [].slice.call(panel.querySelectorAll('.b')).forEach(function(b){
+      var r=b.getBoundingClientRect(),bs=getComputedStyle(b),clip=b.closest('.nav-row');
+      ctx.save();
+      if(clip){
+        var cr=clip.getBoundingClientRect();ctx.beginPath();
+        if(ctx.roundRect)ctx.roundRect(cr.left-pr.left,cr.top-pr.top,cr.width,cr.height,20);else ctx.rect(cr.left-pr.left,cr.top-pr.top,cr.width,cr.height);
+        ctx.clip();
+      }
+      ctx.globalAlpha=parseFloat(bs.opacity);if(isNaN(ctx.globalAlpha))ctx.globalAlpha=1;
+      ctx.fillStyle=bs.backgroundColor;ctx.beginPath();
+      ctx.ellipse(r.left-pr.left+r.width/2,r.top-pr.top+r.height/2,r.width/2,r.height/2,0,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
 
     /* Dibuja cualquier texto dentro de la caja (ej. MODO CLARO / MODO OSCURO) en su posición exacta */
     [].slice.call(panel.children).forEach(function(child){
@@ -432,6 +517,10 @@ html[data-liquid-glass="on"] .nb-glass{
       ctx.restore();
     });
     ctx.restore();
+    var tx=bgCanvas._tex||(bgCanvas._tex=document.createElement('canvas'));
+    if(tx.width!==bgCanvas.width||tx.height!==bgCanvas.height){tx.width=bgCanvas.width;tx.height=bgCanvas.height}
+    var t2=tx.getContext('2d');t2.setTransform(1,0,0,1,0,0);t2.clearRect(0,0,tx.width,tx.height);t2.drawImage(bgCanvas,0,0);
+    t2.save();t2.scale(dpr,dpr);drawNav(t2,panel,pr);t2.restore();
   }
 
   /* ---------- tokens (los lee el CSS y el shader) ---------- */
@@ -492,11 +581,11 @@ html[data-liquid-glass="on"] .nb-glass{
   var VS='#version 300 es\nvoid main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}';
   var FS='#version 300 es\nprecision highp float;out vec4 o;'+
   'uniform sampler2D uBg;uniform vec3 uPanelBg;uniform float uLiquid;uniform float uBlur;'+
-  'uniform vec2 uRes;uniform float uDpr;uniform vec2 uC[3];uniform vec2 uH[3];uniform float uLit[3];uniform vec3 uTint[3];uniform float uTn[3];'+
+  'uniform vec2 uRes;uniform float uDpr;uniform vec2 uC[4];uniform vec2 uH[4];uniform float uLit[4];uniform vec3 uTint[4];uniform float uTn[4];uniform float uTr[4];'+
   'uniform float uK,uS,uDark,uEdge,uRefl;uniform vec3 uFill;uniform vec4 uRim;uniform vec4 uMisc;'+
   'float sdRB(vec2 p,vec2 h){float r=min(h.x,h.y);vec2 q=abs(p)-h+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}'+
   'float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}'+
-  'float field(vec2 p){float d=sdRB(p-uC[0],uH[0]);d=sm(d,sdRB(p-uC[1],uH[1]),uK);return sm(d,sdRB(p-uC[2],uH[2]),uK);}'+
+  'float field(vec2 p){float d=sdRB(p-uC[0],uH[0]);d=sm(d,sdRB(p-uC[1],uH[1]),uK);d=sm(d,sdRB(p-uC[2],uH[2]),uK);return sm(d,sdRB(p-uC[3],uH[3]),uK);}'+
   'float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
   'vec3 sampleBlurred(vec2 uv,float bl){'+
   ' if(bl<=.05)return textureLod(uBg,uv,0.).rgb;'+
@@ -510,19 +599,19 @@ html[data-liquid-glass="on"] .nb-glass{
   ' bool dark=uDark>.5;vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;'+
   ' float d=field(p);float cov=clamp(.5-d*uDpr,0.,1.);'+
   ' vec2 e=vec2(.75,0.);vec2 n=normalize(vec2(field(p+e.xy)-field(p-e.xy),field(p+e.yx)-field(p-e.yx))+1e-6);'+
-  ' float D[3];float k=uS/48.;float W=0.,shN=0.,shT=0.,tw=0.;'+
-  ' for(int i=0;i<3;i++){D[i]=sdRB(p-uC[i],uH[i]);}'+
-  ' for(int i=0;i<3;i++){'+
+  ' float D[4];float k=uS/48.;float W=0.,shN=0.,shT=0.,tw=0.,tr=0.;'+
+  ' for(int i=0;i<4;i++){D[i]=sdRB(p-uC[i],uH[i]);}'+
+  ' for(int i=0;i<4;i++){'+
   '  float w=exp(-clamp(D[i],-uS,uS)/(.12*uS));vec2 tl=uC[i]-uH[i];'+
   '  float yS=(p.y-tl.y)/uS;float dx=(p.x-uC[i].x)/uS;float aN;'+
   '  if(dark){float t=clamp(yS,0.,.5)/.5;aN=uMisc.x*pow(1.-smoothstep(0.,1.,t),2.2);}'+
   '  else{float dy=yS-.19;float sg=dy<0.?.105:.117;aN=uMisc.x*exp(-pow(abs(dx)/.36,3.))*exp(-(dy/sg)*(dy/sg));}'+
   '  float t2=clamp(yS,0.,.5)/.5;float aT=.16*pow(1.-smoothstep(0.,1.,t2),2.2);'+
-  '  shN+=w*aN;shT+=w*aT;tw+=w*uTn[i];W+=w;'+
+  '  shN+=w*aN;shT+=w*aT;tw+=w*uTn[i];tr+=w*uTr[i];W+=w;'+
   ' }'+
-  ' float t=tw/W;vec3 c=uFill;'+
+  ' float t=tw/W;float trn=tr/W;vec3 c=mix(uFill,uPanelBg,trn);'+
   ' float reach=.65*uS*uRefl;float keep=1.;vec3 rc=vec3(0.);float rw=0.;'+
-  ' for(int j=0;j<3;j++){if(uTn[j]>.5){float a=D[j]<=0.?1.:(reach>0.?pow(clamp(1.-D[j]/reach,0.,1.),2.):0.);c=mix(c,uTint[j],a);rc+=uTint[j]*a;rw+=a;keep*=1.-a;}}'+
+  ' for(int j=0;j<4;j++){if(uTn[j]>.5){float a=D[j]<=0.?1.:(reach>0.?pow(clamp(1.-D[j]/reach,0.,1.),2.):0.);c=mix(c,uTint[j],a);rc+=uTint[j]*a;rw+=a;keep*=1.-a;}}'+
   ' float aTot=1.-keep;vec3 tAvg=rw>0.?rc/rw:vec3(0.);'+
   ' if(uLiquid>.5&&cov>0.){'+
   '  float bezel=max(7.,uS*.30);'+
@@ -534,7 +623,7 @@ html[data-liquid-glass="on"] .nb-glass{
   '  float gCh=sampleBlurred(uv-n*(disp*0.92)/uRes,uBlur).g;'+
   '  float bCh=sampleBlurred(uv-n*(disp*0.76)/uRes,uBlur).b;'+
   '  vec3 refrDelta=vec3(rCh,gCh,bCh)-uPanelBg;'+
-  '  float trans=mix(.85,.60,t);'+
+  '  float trans=mix(mix(.85,.60,t),1.,trn);'+
   '  c=clamp(c+refrDelta*trans,0.,1.);'+
   '  float inDist=max(0.,-d);'+
   '  float specIn=exp(-inDist/1.6)*(dark?.06:.18)*(1.-t*.4);'+
@@ -547,11 +636,11 @@ html[data-liquid-glass="on"] .nb-glass{
   ' c=mix(c,tAvg,aTot*.5*rimCov*(1.-t));'+
   ' c+=(hash(gl_FragCoord.xy)-.5)/255.;'+
   ' float hj=0.,oi=0.;vec3 hc=vec3(0.);float hs=0.;'+
-  ' for(int i=0;i<3;i++){float f=pow(clamp(1.-max(D[i],0.)/(.5*uS),0.,1.),2.);if(uTn[i]>.5){hj=max(hj,f);hc+=uTint[i]*f;hs+=f;}else{oi=max(oi,f);}}'+
+  ' for(int i=0;i<4;i++){float f=pow(clamp(1.-max(D[i],0.)/(.5*uS),0.,1.),2.);if(uTn[i]>.5){hj=max(hj,f);hc+=uTint[i]*f;hs+=f;}else{oi=max(oi,f);}}'+
   ' float hA=.40*uRefl*hj*oi;vec3 hcol=hs>0.?hc/hs:vec3(0.);'+
   ' vec4 U=vec4(hcol*hA,hA);'+
   ' vec4 SH=vec4(0.);'+
-  ' for(int i=0;i<3;i++){float sd=sdRB(p-uC[i]-vec2(0.,12.*k),uH[i]-8.*k);float s12=12.*k;'+
+  ' for(int i=0;i<4;i++){float sd=sdRB(p-uC[i]-vec2(0.,12.*k),uH[i]-8.*k);float s12=12.*k;'+
   '  float s=uLit[i]*uMisc.w*(1.-smoothstep(-1.8*s12,1.8*s12,sd));vec3 sc=mix(vec3(0.),uTint[i]*.7,uTn[i]);SH=vec4(sc*s,s)+SH*(1.-s);}'+
   ' U=SH+U*(1.-SH.a);'+
   ' float ringW=max(.75,uMisc.z*uS);float ringCov=clamp(.5-(d-ringW)*uDpr,0.,1.)*(1.-cov);float ra=uMisc.y*uEdge*ringCov;'+
@@ -576,18 +665,18 @@ html[data-liquid-glass="on"] .nb-glass{
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
 
-    var U={};['uBg','uPanelBg','uLiquid','uBlur','uRes','uDpr','uC','uH','uLit','uTint','uTn','uK','uS','uDark','uEdge','uRefl','uFill','uRim','uMisc'].forEach(function(n){U[n]=gl.getUniformLocation(pg,n)});
+    var U={};['uBg','uPanelBg','uLiquid','uBlur','uRes','uDpr','uC','uH','uLit','uTint','uTn','uTr','uK','uS','uDark','uEdge','uRefl','uFill','uRim','uMisc'].forEach(function(n){U[n]=gl.getUniformLocation(pg,n)});
     gl.uniform1i(U.uBg,0);
 
     var dark=panel.classList.contains('glass-theme-dark');
-    var P={size:48,stick:.14,edge:1,refl:1,blur:4,tk:tokens(panel)},lastW=0,lastH=0,lastDpr=0,bgDirty=true;
-    var C=new Float32Array(6),H=new Float32Array(6),L=new Float32Array(3),TI=new Float32Array(9),TN=new Float32Array(3);
+    var P={size:48,stick:.14,edge:1,refl:1,blur:0,tk:tokens(panel)},lastW=0,lastH=0,lastDpr=0,bgDirty=true;
+    var C=new Float32Array(8).fill(-9999),H=new Float32Array(8),L=new Float32Array(4),TI=new Float32Array(12),TN=new Float32Array(4),TR=new Float32Array(4);
     gl.clearColor(0,0,0,0);
 
     function syncBgTexture(){
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D,tex);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,bgCanvas);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,bgCanvas._tex||bgCanvas);
       gl.generateMipmap(gl.TEXTURE_2D);
       bgDirty=false;
     }
@@ -606,7 +695,7 @@ html[data-liquid-glass="on"] .nb-glass{
         list.forEach(function(it,i){
           var r=it.el.getBoundingClientRect(),w=r.width,h=r.height,x=r.left-pr.left,y=r.top-pr.top;
           C[i*2]=x+w/2;C[i*2+1]=y+h/2;H[i*2]=w/2;H[i*2+1]=h/2;L[i]=Math.max(0,it.lit.x);
-          var tc=it.tintRgb||[0,0,0];TI[i*3]=tc[0];TI[i*3+1]=tc[1];TI[i*3+2]=tc[2];TN[i]=it.tint?1:0;
+          var tc=it.tintRgb||[0,0,0];TI[i*3]=tc[0];TI[i*3+1]=tc[1];TI[i*3+2]=tc[2];TN[i]=it.tint?1:0;TR[i]=it.clear?1:0;
         });
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -614,7 +703,7 @@ html[data-liquid-glass="on"] .nb-glass{
         gl.uniform1f(U.uBlur,P.blur);
         gl.uniform3f(U.uPanelBg,tk.panelBg[0],tk.panelBg[1],tk.panelBg[2]);
         gl.uniform2f(U.uRes,W,Hh);gl.uniform1f(U.uDpr,dpr);gl.uniform2fv(U.uC,C);gl.uniform2fv(U.uH,H);
-        gl.uniform1fv(U.uLit,L);gl.uniform3fv(U.uTint,TI);gl.uniform1fv(U.uTn,TN);
+        gl.uniform1fv(U.uLit,L);gl.uniform3fv(U.uTint,TI);gl.uniform1fv(U.uTn,TN);gl.uniform1fv(U.uTr,TR);
         gl.uniform1f(U.uK,Math.max(2,P.stick*P.size*3.2));gl.uniform1f(U.uS,P.size);gl.uniform1f(U.uDark,dark?1:0);
         gl.uniform1f(U.uEdge,P.edge);gl.uniform1f(U.uRefl,P.refl);
         gl.uniform3f(U.uFill,tk.fill[0],tk.fill[1],tk.fill[2]);gl.uniform4f(U.uRim,tk.rimSide,tk.rimTop,tk.rimK,0);
@@ -702,6 +791,13 @@ html[data-liquid-glass="on"] .nb-glass{
     renderGoo();cssReflect();
     if(moving||items.some(function(it){return it.down}))raf=requestAnimationFrame(tick);else{raf=0;renderGoo(true);cssReflect()}
   }
+  var pulseUntil=0,pulseRaf=0;
+  function pulse(ms){pulseUntil=Math.max(pulseUntil,performance.now()+(ms||700));if(!pulseRaf)pulseRaf=requestAnimationFrame(pulseTick)}
+  function pulseTick(){
+    pulseRaf=0;
+    if(enabled()){panels.forEach(function(p){var bg=bgByPanel.get(p);if(bg)drawPanelBackdrop(p,bg);var g=gooByPanel.get(p);if(g)g.markBgDirty()});renderGoo()}
+    if(performance.now()<pulseUntil)pulseRaf=requestAnimationFrame(pulseTick);
+  }
   function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
 
   function setup(el){
@@ -745,6 +841,7 @@ html[data-liquid-glass="on"] .nb-glass{
     drawPanelBackdrop(p,bgCanvas);
 
     var list=items.filter(function(it){return it.panel===p});
+    var sb=p.querySelector('.nb-circle');if(sb)list=list.concat([{el:sb,lit:{x:0},tint:null,clear:false}]);
     var g=makeGoo(p,list,bgCanvas);if(g)gooByPanel.set(p,g);
     if(window.ResizeObserver)new ResizeObserver(function(){
       drawPanelBackdrop(p,bgCanvas);
@@ -823,15 +920,57 @@ html[data-liquid-glass="on"] .nb-glass{
     if(btnResizeObs)btnResizeObs.observe(el);
     updateElementSvgFilter(el);
   });
+  [].slice.call(document.querySelectorAll('.nb-circle')).forEach(function(c){
+    ['pointerdown','pointerup','pointercancel','pointerleave'].forEach(function(n){c.addEventListener(n,function(){pulse(700)})});
+  });
   [].slice.call(document.querySelectorAll('.tabbar')).forEach(function(bar){
     var ind=bar.querySelector('.ind'),tabs=[].slice.call(bar.querySelectorAll('.tab'));
+    var dragging=false;
     function place(){
+      if(dragging)return;
       var sel=bar.querySelector('.tab[aria-selected="true"]');if(!sel)return;
-      ind.style.setProperty('--x',sel.offsetLeft+'px');ind.style.setProperty('--w',sel.offsetWidth+'px');
+      ind.style.setProperty('--x',sel.offsetLeft+'px');ind.style.setProperty('--w',sel.offsetWidth+'px');pulse(800);
     }
     tabs.forEach(function(t){t.addEventListener('click',function(){
       tabs.forEach(function(x){x.setAttribute('aria-selected',String(x===t))});place();
     })});
+    /* Mantener apretada la pastilla (pestaña activa) y arrastrarla: se agranda, sigue al dedo y al soltar se
+       acomoda con rebote en la pestaña más cercana, como en iOS. */
+    var g=null,justDragged=false;
+    function nearest(cx){
+      var best=0,bd=1e9;tabs.forEach(function(t,i){var d=Math.abs(t.offsetLeft+t.offsetWidth/2-cx);if(d<bd){bd=d;best=i}});return best;
+    }
+    function setSelected(i){tabs.forEach(function(x,k){x.setAttribute('aria-selected',String(k===i))})}
+    bar.addEventListener('pointerdown',function(e){
+      var t=e.target.closest('.tab');
+      if(!t||t.getAttribute('aria-selected')!=='true'||(e.pointerType==='mouse'&&e.button>0))return;
+      var r=bar.getBoundingClientRect();
+      g={id:e.pointerId,x0:e.clientX,grab:e.clientX-r.left-(t.offsetLeft+t.offsetWidth/2),active:false};
+      bar.classList.add('holding');pulse(500);
+      window.addEventListener('pointermove',move);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+    });
+    function move(e){
+      if(!g||e.pointerId!==g.id)return;
+      if(!g.active&&Math.abs(e.clientX-g.x0)>4){g.active=true;dragging=true;bar.classList.add('dragging')}
+      if(!g.active)return;
+      var r=bar.getBoundingClientRect(),w=ind.offsetWidth,first=tabs[0],last=tabs[tabs.length-1];
+      var cx=e.clientX-r.left-g.grab;
+      var left=Math.max(first.offsetLeft,Math.min(last.offsetLeft,cx-w/2));
+      ind.style.setProperty('--x',left+'px');pulse(300);
+      var i=nearest(left+w/2);if(tabs[i].getAttribute('aria-selected')!=='true')setSelected(i);
+    }
+    function end(e){
+      if(!g||(e&&e.pointerId!==g.id))return;
+      window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
+      var was=g.active;g=null;
+      bar.classList.remove('holding');pulse(700);
+      if(was){
+        justDragged=true;setTimeout(function(){justDragged=false},0);
+        dragging=false;bar.classList.remove('dragging');
+        place();
+      }
+    }
+    bar.addEventListener('click',function(e){if(justDragged){e.stopPropagation();e.preventDefault()}},true);
     bar.addEventListener('keydown',function(e){
       var i=tabs.indexOf(document.activeElement);if(i<0)return;
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();n.click()}
@@ -839,6 +978,40 @@ html[data-liquid-glass="on"] .nb-glass{
     place();requestAnimationFrame(function(){requestAnimationFrame(function(){bar.classList.add('ready')})});
     if(window.ResizeObserver)new ResizeObserver(place).observe(bar);
   });
+
+  /* ---------- Pastilla del navbar con Liquid Glass + blur propio (0 px por defecto) ---------- */
+  var iblur=$('iblur');
+  function applyIndBlur(){document.documentElement.style.setProperty('--ind-blur',iblur.value+'px');$('o-iblur').textContent=Number(iblur.value).toFixed(1)+' px'}
+  iblur.addEventListener('input',applyIndBlur);applyIndBlur();
+  [].slice.call(document.querySelectorAll('.tabbar .ind')).forEach(function(el){
+    if(btnResizeObs)btnResizeObs.observe(el);
+    updateElementSvgFilter(el);
+  });
+
+  /* ---------- Opción "Transparente" (sin color) para cada botón ---------- */
+  var clearState=[false,false,false],clearSw=[],_setTint=setTint;
+  function itemsAt(idx){return panels.map(function(p){return items.filter(function(x){return x.panel===p})[idx]})}
+  function refreshClearUi(){
+    clearSw.forEach(function(sw,i){
+      sw.setAttribute('aria-pressed',String(clearState[i]));
+      var none=tintUi[i]&&tintUi[i].sws[0][0];if(none)none.setAttribute('aria-pressed',String(!clearState[i]&&!tintState[i]));
+    });
+  }
+  function setClear(idx,on){
+    clearState[idx]=on;
+    itemsAt(idx).forEach(function(it){it.clear=on;it.el.classList.toggle('clear',on)});
+    refreshClearUi();applyAll();kick();renderGoo(true);
+  }
+  setTint=function(idx,hex){if(clearState[idx])setClear(idx,false);_setTint(idx,hex);refreshClearUi()};
+  [].slice.call(document.querySelectorAll('#tints .t-row')).forEach(function(row,idx){
+    var sw=document.createElement('button');sw.type='button';sw.className='sw clear';sw.title='Transparente (sin color)';
+    sw.setAttribute('aria-label',NAMES[idx]+': transparente');
+    sw.addEventListener('click',function(){
+      if(clearState[idx])setClear(idx,false);else{_setTint(idx,null);setClear(idx,true)}
+    });
+    row.querySelector('.sw.none').after(sw);clearSw[idx]=sw;
+  });
+  refreshClearUi();
 
   /* ---------- botones de demostración ---------- */
   $('replay').addEventListener('click',function(){
