@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botones Liquid Glass — HTML y CSS puro</title>
+<link rel="stylesheet" href="liquid-glass-buttons.css">
+<style>
+  body{margin:0;min-height:100vh;font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;color:#1c1c1e;background:#e9ecf1}
+  /* fondo de prueba: colores y texto, para que el desenfoque se note */
+  .stage{position:relative;min-height:100vh;display:grid;place-items:center;padding:24px;overflow:hidden;
+    background:
+      radial-gradient(circle at 15% 20%,#ff7a59 0 14%,transparent 15%),
+      radial-gradient(circle at 82% 28%,#3b82f6 0 18%,transparent 19%),
+      radial-gradient(circle at 60% 85%,#22c55e 0 16%,transparent 17%),
+      radial-gradient(circle at 30% 80%,#f5c518 0 12%,transparent 13%),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 22px),#dfe6f2}
+  [data-theme="dark"] .stage{background:
+      radial-gradient(circle at 15% 20%,#c2410c 0 14%,transparent 15%),
+      radial-gradient(circle at 82% 28%,#1d4ed8 0 18%,transparent 19%),
+      radial-gradient(circle at 60% 85%,#15803d 0 16%,transparent 17%),
+      radial-gradient(circle at 30% 80%,#a16207 0 12%,transparent 13%),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2px,transparent 2px 22px),#17181c}
+  .card{width:min(680px,100%);display:grid;gap:26px;justify-items:center}
+  .row{display:flex;gap:calc(var(--lg-size)*.8);align-items:center;justify-content:center;flex-wrap:wrap;
+    padding:44px 40px;border-radius:28px}
+  .panel{background:rgba(255,255,255,.18);border-radius:28px}
+  .ctl{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:center;padding:14px 18px;border-radius:18px;
+    background:rgba(255,255,255,.72);color:#1c1c1e;font-size:13px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  [data-theme="dark"] .ctl{background:rgba(30,30,34,.72);color:#f2f2f7}
+  .ctl label{display:grid;gap:4px;min-width:170px}.ctl output{font-variant-numeric:tabular-nums;font-weight:600}
+  .ctl input{width:100%}.seg{display:flex;gap:6px}.seg button{border:0;border-radius:999px;padding:6px 12px;font:600 12px system-ui;cursor:pointer;background:rgba(120,120,128,.25);color:inherit}
+  .seg button[aria-pressed=true]{background:#0a84ff;color:#fff}
+  h1{margin:0;font-size:clamp(22px,4vw,30px);letter-spacing:-.02em;text-align:center}
+  h1,.hint{color:inherit;text-shadow:0 1px 0 rgba(255,255,255,.4)}.hint{margin:0;text-align:center;font-size:14px;max-width:52ch}
+  [data-theme="dark"] body,[data-theme="dark"] .stage{color:#f2f2f7}[data-theme="dark"] h1,[data-theme="dark"] .hint{text-shadow:none}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="card">
+    <h1>Botones Liquid Glass · HTML + CSS puro</h1>
+    <p class="hint">Mantené apretado un botón: crece, se levanta y rebota al soltar. Cambiá el blur y mirá cómo se desenfoca lo que hay detrás.</p>
+
+    <div class="row panel">
+      <button class="lg-btn" aria-label="Atrás"><svg class="lg-icon" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+      <div class="lg-pill" role="group" aria-label="Subir o bajar">
+        <button aria-label="Arriba"><svg class="lg-icon" viewBox="0 0 24 24"><path d="M5 15 12 8l7 7"/></svg></button>
+        <button aria-label="Abajo"><svg class="lg-icon" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+      </div>
+      <button class="lg-btn lg-btn--tint" style="--lg-tint:#ff383c" aria-label="Reproducir"><svg class="lg-icon" viewBox="0 0 24 24"><path class="solid" d="M8.5 5.8v12.4a.9.9 0 0 0 1.4.75l9.2-6.2a.9.9 0 0 0 0-1.5L9.9 5.05a.9.9 0 0 0-1.4.75Z" stroke-width="1.2"/></svg></button>
+    </div>
+
+    <div class="ctl">
+      <label>Blur <output id="o-blur">14 px</output><input id="blur" type="range" min="0" max="40" value="14"></label>
+      <label>Opacidad del relleno <output id="o-fill">55 %</output><input id="fill" type="range" min="10" max="100" value="55"></label>
+      <label>Tamaño <output id="o-size">48 px</output><input id="size" type="range" min="32" max="96" value="48"></label>
+      <div><div style="margin-bottom:4px">Tema</div><div class="seg" id="seg"><button data-t="light" aria-pressed="true">Claro</button><button data-t="dark">Oscuro</button></div></div>
+    </div>
+  </div>
+</div>
+<script>
+/* solo para esta demo: en tu repo alcanza con cambiar --lg-blur en el CSS */
+var r=document.documentElement;
+function set(id,prop,unit,out){var el=document.getElementById(id);function f(){r.style.setProperty(prop,el.value+unit);document.getElementById(out).textContent=el.value+' '+(unit==='%'?'%':'px')}el.addEventListener('input',f);f()}
+set('blur','--lg-blur','px','o-blur');set('fill','--lg-fill-a','%','o-fill');set('size','--lg-size','px','o-size');
+document.getElementById('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  r.setAttribute('data-theme',b.dataset.t);[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',String(x===b))})});
+</script>
+</body>
+</html>
